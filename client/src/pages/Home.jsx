@@ -5,6 +5,8 @@ import {
     Receipt,
     ChevronDown,
     TrendingUp,
+    Moon,
+    Sun,
 } from "lucide-react";
 
 import API from "../services/api";
@@ -17,7 +19,14 @@ const Home = () => {
     const [filterCategory, setFilterCategory] = useState("All");
     const [editingExpense, setEditingExpense] = useState(null);
 
-    // Fetch Expenses
+    const [darkMode, setDarkMode] = useState(
+        () => localStorage.getItem("theme") === "dark"
+    );
+
+    useEffect(() => {
+        localStorage.setItem("theme", darkMode ? "dark" : "light");
+    }, [darkMode]);
+
     const fetchExpenses = async () => {
         try {
             const { data } = await API.get("/expenses");
@@ -31,7 +40,6 @@ const Home = () => {
         fetchExpenses();
     }, []);
 
-    // Add Expense
     const handleAddExpense = async (expenseData) => {
         try {
             const { data } = await API.post("/expenses", expenseData);
@@ -41,7 +49,6 @@ const Home = () => {
         }
     };
 
-    // Delete Expense
     const handleDeleteExpense = async (id) => {
         try {
             await API.delete(`/expenses/${id}`);
@@ -54,12 +61,10 @@ const Home = () => {
         }
     };
 
-    // Select Expense for Editing
     const handleEditExpense = (expense) => {
         setEditingExpense(expense);
     };
 
-    // Update Expense
     const handleUpdateExpense = async (id, expenseData) => {
         try {
             const { data } = await API.put(
@@ -79,18 +84,15 @@ const Home = () => {
         }
     };
 
-    // Cancel Editing
     const handleCancelEdit = () => {
         setEditingExpense(null);
     };
 
-    // Calculate Total Expense
     const totalExpense = expenses.reduce(
         (total, expense) => total + Number(expense.amount),
         0
     );
 
-    // Filter Expenses
     const filteredExpenses =
         filterCategory === "All"
             ? expenses
@@ -99,11 +101,15 @@ const Home = () => {
             );
 
     return (
-        <div className="min-h-screen bg-gray-50 p-4 md:p-8">
+        <div
+            className={`min-h-screen p-4 md:p-8 transition-colors duration-300 ${darkMode
+                    ? "bg-gray-950 text-white"
+                    : "bg-gray-50 text-gray-900"
+                }`}
+        >
 
             <div className="max-w-6xl mx-auto">
 
-                {/* Header */}
                 <div className="flex items-center gap-3 mb-8">
 
                     <div className="bg-purple-100 p-3 rounded-xl">
@@ -111,18 +117,36 @@ const Home = () => {
                     </div>
 
                     <div>
-                        <h1 className="text-3xl font-bold text-gray-800">
+                        <h1 className={`text-3xl font-bold ${darkMode ? "text-white" : "text-gray-800"
+                            }`}>
                             Expense Tracker
                         </h1>
 
-                        <p className="text-gray-500 text-sm mt-1">
+                        <p className={`text-sm mt-1 ${darkMode ? "text-gray-400" : "text-gray-500"
+                            }`}>
                             Manage your daily expenses easily.
                         </p>
                     </div>
 
+                    <button
+                        type="button"
+                        onClick={() => setDarkMode((prev) => !prev)}
+                        className={`ml-auto p-3 rounded-xl transition-all duration-300 ${darkMode
+                                ? "bg-gray-800 text-yellow-400 hover:bg-gray-700"
+                                : "bg-purple-100 text-purple-700 hover:bg-purple-200"
+                            }`}
+                        title={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+                        aria-label={darkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+                    >
+                        {darkMode ? (
+                            <Sun size={22} />
+                        ) : (
+                            <Moon size={22} />
+                        )}
+                    </button>
+
                 </div>
 
-                {/* Total Expense Card */}
                 <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-6 rounded-2xl mb-8 shadow-lg">
 
                     <div className="flex items-center justify-between">
@@ -133,13 +157,11 @@ const Home = () => {
                             </p>
 
                             <div className="flex items-center gap-2 mt-2">
-
                                 <IndianRupee size={28} />
 
                                 <h2 className="text-3xl font-bold">
                                     {totalExpense.toFixed(2)}
                                 </h2>
-
                             </div>
 
                             <p className="text-purple-100 text-sm mt-3">
@@ -155,7 +177,6 @@ const Home = () => {
 
                 </div>
 
-                {/* Main Content */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
                     {/* Expense Form */}
@@ -164,19 +185,22 @@ const Home = () => {
                         editingExpense={editingExpense}
                         onUpdateExpense={handleUpdateExpense}
                         onCancelEdit={handleCancelEdit}
+                        darkMode={darkMode}
                     />
 
-                    {/* Filter and Expense List */}
                     <div>
 
-                        {/* Category Filter */}
-                        <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 mb-4">
+                        <div className={`p-5 rounded-xl shadow-sm border mb-4 transition-colors duration-300 ${darkMode
+                                ? "bg-gray-900 border-gray-800"
+                                : "bg-white border-gray-100"
+                            }`}>
 
                             <div className="flex items-center gap-2 mb-3">
 
-                                <Receipt size={18} className="text-purple-600" />
+                                <Receipt size={18} className="text-purple-500" />
 
-                                <label className="text-sm font-semibold text-gray-700">
+                                <label className={`text-sm font-semibold ${darkMode ? "text-gray-200" : "text-gray-700"
+                                    }`}>
                                     Filter Expenses
                                 </label>
 
@@ -187,7 +211,10 @@ const Home = () => {
                                 <select
                                     value={filterCategory}
                                     onChange={(e) => setFilterCategory(e.target.value)}
-                                    className="w-full appearance-none border border-gray-200 rounded-lg px-4 py-3 pr-10 bg-gray-50 text-gray-700 outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 cursor-pointer"
+                                    className={`w-full appearance-none border rounded-lg px-4 py-3 pr-10 outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer transition-colors ${darkMode
+                                            ? "bg-gray-800 border-gray-700 text-white"
+                                            : "bg-gray-50 border-gray-200 text-gray-700"
+                                        }`}
                                 >
                                     <option value="All">All Categories</option>
                                     <option value="Food">Food</option>
@@ -203,17 +230,18 @@ const Home = () => {
 
                             </div>
 
-                            <p className="text-xs text-gray-400 mt-2">
+                            <p className={`text-xs mt-2 ${darkMode ? "text-gray-400" : "text-gray-400"
+                                }`}>
                                 Showing {filteredExpenses.length} of {expenses.length} expenses
                             </p>
 
                         </div>
 
-                        {/* Expense List */}
                         <ExpenseList
                             expenses={filteredExpenses}
                             onDeleteExpense={handleDeleteExpense}
                             onEditExpense={handleEditExpense}
+                            darkMode={darkMode}
                         />
 
                     </div>

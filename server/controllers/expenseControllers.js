@@ -63,7 +63,6 @@ export const getExpenses = async (req, res) => {
 }
 
 
-// Delete Expense
 export const deleteExpense = async (req, res) => {
     try {
         const { id } = req.params;
@@ -91,7 +90,6 @@ export const deleteExpense = async (req, res) => {
 
 
 
-// Update Expense
 export const updateExpense = async (req, res) => {
     try {
         const { id } = req.params;

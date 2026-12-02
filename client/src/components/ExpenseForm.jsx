@@ -4,14 +4,14 @@ const ExpenseForm = ({
     onAddExpense,
     editingExpense,
     onUpdateExpense,
-    onCancelEdit
+    onCancelEdit,
+    darkMode
 }) => {
 
     const [title, setTitle] = useState("");
     const [amount, setAmount] = useState("");
     const [category, setCategory] = useState("");
 
-    // Populate Form When Editing
     useEffect(() => {
         if (editingExpense) {
             setTitle(editingExpense.title);
@@ -24,7 +24,6 @@ const ExpenseForm = ({
         }
     }, [editingExpense]);
 
-    // Handle Form Submission
     const handleSubmit = (e) => {
         e.preventDefault();
 
@@ -49,8 +48,21 @@ const ExpenseForm = ({
         }
     };
 
+    const inputStyle = `w-full border rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-purple-500 transition-colors ${darkMode
+            ? "bg-gray-800 border-gray-700 text-white placeholder-gray-400"
+            : "bg-white border-gray-300 text-gray-800"
+        }`;
+
+    const labelStyle = `block text-sm font-medium mb-2 ${darkMode ? "text-gray-300" : "text-gray-700"
+        }`;
+
     return (
-        <div className="bg-white p-6 rounded-xl shadow-sm">
+        <div
+            className={`p-6 rounded-xl shadow-sm border transition-colors duration-300 ${darkMode
+                    ? "bg-gray-900 border-gray-800 text-white"
+                    : "bg-white border-gray-100 text-gray-800"
+                }`}
+        >
 
             <h2 className="text-xl font-semibold mb-5">
                 {editingExpense ? "Edit Expense" : "Add New Expense"}
@@ -58,9 +70,8 @@ const ExpenseForm = ({
 
             <form onSubmit={handleSubmit} className="space-y-4">
 
-                {/* Title */}
                 <div>
-                    <label className="block text-sm font-medium mb-2">
+                    <label className={labelStyle}>
                         Expense Title
                     </label>
 
@@ -69,13 +80,12 @@ const ExpenseForm = ({
                         placeholder="Enter expense title"
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
-                        className="w-full border border-gray-300 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-purple-500"
+                        className={inputStyle}
                     />
                 </div>
 
-                {/* Amount */}
                 <div>
-                    <label className="block text-sm font-medium mb-2">
+                    <label className={labelStyle}>
                         Amount
                     </label>
 
@@ -84,20 +94,19 @@ const ExpenseForm = ({
                         placeholder="Enter amount"
                         value={amount}
                         onChange={(e) => setAmount(e.target.value)}
-                        className="w-full border border-gray-300 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-purple-500"
+                        className={inputStyle}
                     />
                 </div>
 
-                {/* Category */}
                 <div>
-                    <label className="block text-sm font-medium mb-2">
+                    <label className={labelStyle}>
                         Category
                     </label>
 
                     <select
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
-                        className="w-full border border-gray-300 rounded-lg px-4 py-2 outline-none focus:ring-2 focus:ring-purple-500"
+                        className={`${inputStyle} cursor-pointer`}
                     >
                         <option value="">Select Category</option>
                         <option value="Food">Food</option>
@@ -107,20 +116,21 @@ const ExpenseForm = ({
                     </select>
                 </div>
 
-                {/* Submit Button */}
                 <button
                     type="submit"
-                    className="w-full bg-purple-600 text-white py-2.5 rounded-lg hover:bg-purple-700 transition"
+                    className="w-full bg-purple-600 text-white py-2.5 rounded-lg hover:bg-purple-700 transition-colors duration-200 font-medium"
                 >
                     {editingExpense ? "Update Expense" : "Add Expense"}
                 </button>
 
-                {/* Cancel Button */}
                 {editingExpense && (
                     <button
                         type="button"
                         onClick={onCancelEdit}
-                        className="w-full bg-gray-200 text-gray-700 py-2.5 rounded-lg hover:bg-gray-300"
+                        className={`w-full py-2.5 rounded-lg transition-colors ${darkMode
+                                ? "bg-gray-700 text-gray-200 hover:bg-gray-600"
+                                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                            }`}
                     >
                         Cancel
                     </button>
