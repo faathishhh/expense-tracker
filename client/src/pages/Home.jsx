@@ -1,6 +1,13 @@
 import { useState, useEffect } from "react";
-import API from "../services/api";
+import {
+    Wallet,
+    IndianRupee,
+    Receipt,
+    ChevronDown,
+    TrendingUp,
+} from "lucide-react";
 
+import API from "../services/api";
 import ExpenseForm from "../components/ExpenseForm";
 import ExpenseList from "../components/ExpenseList";
 
@@ -28,12 +35,7 @@ const Home = () => {
     const handleAddExpense = async (expenseData) => {
         try {
             const { data } = await API.post("/expenses", expenseData);
-
-            setExpenses((prev) => [
-                data.expense,
-                ...prev
-            ]);
-
+            setExpenses((prev) => [data.expense, ...prev]);
         } catch (error) {
             alert(error.response?.data?.message || "Failed to add expense");
         }
@@ -47,7 +49,6 @@ const Home = () => {
             setExpenses((prev) =>
                 prev.filter((expense) => expense._id !== id)
             );
-
         } catch (error) {
             alert(error.response?.data?.message || "Failed to delete expense");
         }
@@ -73,7 +74,6 @@ const Home = () => {
             );
 
             setEditingExpense(null);
-
         } catch (error) {
             alert(error.response?.data?.message || "Failed to update expense");
         }
@@ -99,37 +99,63 @@ const Home = () => {
             );
 
     return (
-        <div className="min-h-screen bg-gray-100 p-6">
+        <div className="min-h-screen bg-gray-50 p-4 md:p-8">
 
             <div className="max-w-6xl mx-auto">
 
                 {/* Header */}
-                <h1 className="text-3xl font-bold text-purple-700 mb-2">
-                    Expense Tracker
-                </h1>
+                <div className="flex items-center gap-3 mb-8">
 
-                <p className="text-gray-500 mb-8">
-                    Manage your daily expenses easily.
-                </p>
+                    <div className="bg-purple-100 p-3 rounded-xl">
+                        <Wallet className="text-purple-700" size={28} />
+                    </div>
 
-                {/* Total Expense Card */}
-                <div className="bg-purple-600 text-white p-6 rounded-xl mb-8">
+                    <div>
+                        <h1 className="text-3xl font-bold text-gray-800">
+                            Expense Tracker
+                        </h1>
 
-                    <p className="text-sm">
-                        Total Expenses
-                    </p>
-
-                    <h2 className="text-3xl font-bold mt-2">
-                        ₹{totalExpense.toFixed(2)}
-                    </h2>
-
-                    <p className="text-sm mt-2">
-                        {expenses.length} expenses recorded
-                    </p>
+                        <p className="text-gray-500 text-sm mt-1">
+                            Manage your daily expenses easily.
+                        </p>
+                    </div>
 
                 </div>
 
-                {/* Form and Expense List */}
+                {/* Total Expense Card */}
+                <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-6 rounded-2xl mb-8 shadow-lg">
+
+                    <div className="flex items-center justify-between">
+
+                        <div>
+                            <p className="text-purple-100 text-sm font-medium">
+                                Total Expenses
+                            </p>
+
+                            <div className="flex items-center gap-2 mt-2">
+
+                                <IndianRupee size={28} />
+
+                                <h2 className="text-3xl font-bold">
+                                    {totalExpense.toFixed(2)}
+                                </h2>
+
+                            </div>
+
+                            <p className="text-purple-100 text-sm mt-3">
+                                {expenses.length} expenses recorded
+                            </p>
+                        </div>
+
+                        <div className="bg-white/20 p-4 rounded-xl">
+                            <TrendingUp size={32} />
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {/* Main Content */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
                     {/* Expense Form */}
@@ -140,28 +166,28 @@ const Home = () => {
                         onCancelEdit={handleCancelEdit}
                     />
 
-                    {/* Expense List Section */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Filter and Expense List */}
+                    <div>
 
-                        <ExpenseForm
-                            onAddExpense={handleAddExpense}
-                            editingExpense={editingExpense}
-                            onUpdateExpense={handleUpdateExpense}
-                            onCancelEdit={handleCancelEdit}
-                        />
+                        {/* Category Filter */}
+                        <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 mb-4">
 
-                        {/* Filter and Expense List */}
-                        <div>
+                            <div className="flex items-center gap-2 mb-3">
 
-                            <div className="bg-white p-4 rounded-xl shadow-sm mb-4">
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Filter by Category
+                                <Receipt size={18} className="text-purple-600" />
+
+                                <label className="text-sm font-semibold text-gray-700">
+                                    Filter Expenses
                                 </label>
+
+                            </div>
+
+                            <div className="relative">
 
                                 <select
                                     value={filterCategory}
                                     onChange={(e) => setFilterCategory(e.target.value)}
-                                    className="w-full border border-gray-300 rounded-lg px-4 py-2"
+                                    className="w-full appearance-none border border-gray-200 rounded-lg px-4 py-3 pr-10 bg-gray-50 text-gray-700 outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 cursor-pointer"
                                 >
                                     <option value="All">All Categories</option>
                                     <option value="Food">Food</option>
@@ -169,21 +195,33 @@ const Home = () => {
                                     <option value="Shopping">Shopping</option>
                                     <option value="Others">Others</option>
                                 </select>
+
+                                <ChevronDown
+                                    size={18}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"
+                                />
+
                             </div>
 
-                            <ExpenseList
-                                expenses={filteredExpenses}
-                                onDeleteExpense={handleDeleteExpense}
-                                onEditExpense={handleEditExpense}
-                            />
+                            <p className="text-xs text-gray-400 mt-2">
+                                Showing {filteredExpenses.length} of {expenses.length} expenses
+                            </p>
 
                         </div>
+
+                        {/* Expense List */}
+                        <ExpenseList
+                            expenses={filteredExpenses}
+                            onDeleteExpense={handleDeleteExpense}
+                            onEditExpense={handleEditExpense}
+                        />
 
                     </div>
 
                 </div>
 
             </div>
+
         </div>
     );
 };
