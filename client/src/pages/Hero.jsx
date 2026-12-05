@@ -17,7 +17,7 @@ import API from "../services/api";
 import ExpenseForm from "../components/ExpenseForm";
 import ExpenseList from "../components/ExpenseList";
 
-const Home = () => {
+const Hero = () => {
 
     const [expenses, setExpenses] = useState([]);
     const [filterCategory, setFilterCategory] = useState("All");
@@ -358,4 +358,4 @@ const Home = () => {
     );
 };
 
-export default Home;
+export default Hero;

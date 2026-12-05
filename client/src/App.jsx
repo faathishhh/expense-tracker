@@ -1,7 +1,7 @@
-import Home from "./pages/HOme";
+import Hero from "./pages/Hero";
 
 function App() {
-  return <Home />;
+    return <Hero/>;
 }
 
 export default App;
