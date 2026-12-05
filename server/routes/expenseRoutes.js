@@ -1,5 +1,5 @@
 import express from "express";
-import { addExpense, deleteExpense, getExpenses, updateExpense } from "../controllers/expenseCOntrollers.js";
+import { addExpense, deleteExpense, getExpenses, updateExpense } from "../controllers/expenseControllers.js";
 
 const router = express.Router();
 
